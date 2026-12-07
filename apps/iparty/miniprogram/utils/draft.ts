@@ -1,6 +1,14 @@
-import { emptyShop, type OnboardingDraft, type ShopDraft, type StaffDraft } from "../models/draft";
+import {
+  emptyProfileImages,
+  emptyShop,
+  type OnboardingDraft,
+  type ProfileImages,
+  type ShopDraft,
+  type StaffDraft,
+} from "../models/draft";
 import { hasShopLocation } from "./shop-location";
 import { businessHoursMessage, normalizeBusinessHours } from "./business-hours";
+import { maxGalleryImages, removeDraftImage } from "./profile-image-files";
 
 const storageKey = "iparty:onboarding:v2";
 export const draftSaveError = "草稿保存失败，请检查设备存储空间";
@@ -11,8 +19,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isShop(
   value: unknown,
-): value is Omit<ShopDraft, "wechat" | "qq" | "businessHours"> &
-  Partial<Pick<ShopDraft, "wechat" | "qq">> & { businessHours: unknown } {
+): value is Omit<ShopDraft, "wechat" | "qq" | "businessHours" | "images"> &
+  Partial<Pick<ShopDraft, "wechat" | "qq">> & { businessHours: unknown; images?: unknown } {
   return (
     isRecord(value) &&
     ["name", "description", "address", "locationName", "addressDetail", "phone"].every(
@@ -28,11 +36,23 @@ function isShop(
   );
 }
 
-function isStaff(value: unknown): value is StaffDraft {
+function isStaff(value: unknown): value is Omit<StaffDraft, "images"> & { images?: unknown } {
   return (
     isRecord(value) &&
     ["id", "name", "title", "skills", "description"].every((key) => typeof value[key] === "string")
   );
+}
+
+function readImages(value: unknown): ProfileImages {
+  if (!isRecord(value)) return emptyProfileImages();
+  return {
+    avatar: typeof value.avatar === "string" ? value.avatar : "",
+    gallery: Array.isArray(value.gallery)
+      ? value.gallery
+          .filter((path): path is string => typeof path === "string" && Boolean(path))
+          .slice(0, maxGalleryImages)
+      : [],
+  };
 }
 
 export function readDraft(): OnboardingDraft {
@@ -52,8 +72,9 @@ export function readDraft(): OnboardingDraft {
         ...emptyShop(),
         ...value.shop,
         ...normalizeBusinessHours(value.shop.businessHours, value.shop.legacyBusinessHours),
+        images: readImages(value.shop.images),
       },
-      staff: value.staff,
+      staff: value.staff.map((person) => ({ ...person, images: readImages(person.images) })),
       updatedAt: value.updatedAt,
     };
   }
@@ -62,8 +83,15 @@ export function readDraft(): OnboardingDraft {
 }
 
 export function saveDraft(draft: OnboardingDraft): boolean {
+  const imagePaths = ({ shop, staff }: OnboardingDraft) =>
+    [shop, ...staff].flatMap(({ images }) => [images.avatar, ...images.gallery]);
   try {
+    const previous = readDraft();
     wx.setStorageSync(storageKey, { ...draft, updatedAt: Date.now() });
+    const retained = new Set(imagePaths(draft));
+    for (const path of imagePaths(previous)) {
+      if (path && !retained.has(path)) removeDraftImage(path);
+    }
     return true;
   } catch {
     return false;
@@ -72,7 +100,15 @@ export function saveDraft(draft: OnboardingDraft): boolean {
 
 export type ShopFieldErrors = Partial<
   Record<
-    "name" | "description" | "location" | "addressDetail" | "contact" | "wechat" | "qq" | "phone" | "businessHours",
+    | "name"
+    | "description"
+    | "location"
+    | "addressDetail"
+    | "contact"
+    | "wechat"
+    | "qq"
+    | "phone"
+    | "businessHours",
     string
   >
 >;
@@ -103,7 +139,7 @@ export function shopFieldErrors(shop: ShopDraft): ShopFieldErrors {
   return errors;
 }
 
-export type StaffFieldErrors = Partial<Record<Exclude<keyof StaffDraft, "id">, string>>;
+export type StaffFieldErrors = Partial<Record<Exclude<keyof StaffDraft, "id" | "images">, string>>;
 
 export function staffFieldErrors(staff: StaffDraft): StaffFieldErrors {
   const errors: StaffFieldErrors = {};

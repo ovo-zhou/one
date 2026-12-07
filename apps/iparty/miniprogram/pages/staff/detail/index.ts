@@ -1,15 +1,27 @@
-import { emptyShop, emptyStaff } from "../../../models/draft";
+import {
+  emptyProfileImages,
+  emptyShop,
+  emptyStaff,
+  type ProfileImages,
+} from "../../../models/draft";
 import { readDraft } from "../../../utils/draft";
 import { getPublicStaff } from "../../../api/merchant";
+import { publicImageSrc } from "../../../api/profile-images";
 import { introShareContent, staffShareContent } from "../../../utils/staff-share";
 import { hasShopLocation, shopAddress } from "../../../utils/shop-location";
 import { contactShop, shopContacts } from "../../../utils/shop-contact";
 import { businessHoursRows } from "../../../utils/business-hours";
 
+function imageSources({ avatar, gallery }: ProfileImages): ProfileImages {
+  return { avatar: publicImageSrc(avatar), gallery: gallery.map(publicImageSrc) };
+}
+
 Page({
   data: {
     shop: emptyShop(),
     staff: emptyStaff(),
+    shopImages: emptyProfileImages(),
+    staffImages: emptyProfileImages(),
     mode: "",
     preview: true,
     available: false,
@@ -32,6 +44,8 @@ Page({
           mode: "local",
           shop: draft.shop,
           staff,
+          shopImages: imageSources(draft.shop.images),
+          staffImages: imageSources(staff.images),
           available: true,
           fullAddress: shopAddress(draft.shop),
           hasLocation: hasShopLocation(draft.shop),
@@ -71,6 +85,8 @@ Page({
       this.setData(
         {
           ...profile,
+          shopImages: imageSources(profile.shop.images),
+          staffImages: imageSources(profile.staff.images),
           mode: "public",
           available: true,
           fullAddress: shopAddress(profile.shop),
@@ -96,6 +112,16 @@ Page({
       showCancel: false,
     });
     return true;
+  },
+  previewImage(event: WechatMiniprogram.TouchEvent) {
+    const { group, type, src } = event.currentTarget.dataset;
+    const images = group === "shop" ? this.data.shopImages : this.data.staffImages;
+    if (typeof src === "string" && src)
+      wx.previewImage({ current: src, urls: type === "avatar" ? [src] : images.gallery });
+  },
+  hideBrokenAvatar(event: WechatMiniprogram.BaseEvent) {
+    if (event.currentTarget.dataset.group === "shop") this.setData({ "shopImages.avatar": "" });
+    else this.setData({ "staffImages.avatar": "" });
   },
   book() {
     if (this.previewBlocked()) return;

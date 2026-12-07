@@ -7,7 +7,11 @@
       <view wx:elif="{{!staff.length}}" class="card empty"><text class="empty-title">暂无服务人员</text><text class="muted">点击下方按钮添加</text></view>
       <block wx:else>
       <view wx:for="{{staff}}" wx:key="id" class="card staff-card">
-        <view class="person-row"><view class="initial">{{item.name}}</view><view class="person-info"><text class="person-name">{{item.name}}</text><text class="muted">{{item.title}}</text><text class="hint">{{item.skills}}</text></view></view>
+        <view class="person-row">
+          <image wx:if="{{item.avatarSrc}}" class="initial" src="{{item.avatarSrc}}" mode="aspectFill" lazy-load="{{true}}" data-id="{{item.id}}" binderror="hideBrokenAvatar" />
+          <view wx:else class="initial">{{item.name}}</view>
+          <view class="person-info"><text class="person-name">{{item.name}}</text><text class="muted">{{item.title}}</text><text class="hint">{{item.skills}}</text></view>
+        </view>
         <view class="actions"><button class="text-button" data-id="{{item.id}}" bindtap="edit">编辑</button><button class="text-button" data-id="{{item.id}}" bindtap="preview" disabled="{{shopStatus !== 'active'}}">预览</button><button class="text-button" open-type="share" data-id="{{item.id}}" disabled="{{!item.publicId || deleting || shopStatus !== 'active'}}">分享</button><button class="text-button delete" data-id="{{item.id}}" bindtap="remove">删除</button></view>
       </view>
       </block>

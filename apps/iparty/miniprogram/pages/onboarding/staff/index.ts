@@ -21,6 +21,7 @@ Page({
     invalid: false,
     loading: false,
     loadError: "",
+    formBusy: false,
   },
   validateFields: false,
   personId: "",
@@ -62,8 +63,8 @@ Page({
         this.setData({ invalid: true });
         return;
       }
-      const { id, name, title, skills, description } = person;
-      this.setData({ form: { id, name, title, skills, description } });
+      const { id, name, title, skills, description, images } = person;
+      this.setData({ form: { id, name, title, skills, description, images } });
     } catch (error) {
       this.setData({
         loadError: error instanceof Error ? error.message : "人员资料加载失败，请重试",
@@ -72,17 +73,18 @@ Page({
       this.setData({ loading: false });
     }
   },
-  onFormChange(event: WechatMiniprogram.CustomEvent<{ field: keyof StaffDraft; value: string }>) {
+  onFormChange(event: WechatMiniprogram.CustomEvent<{ changes: Partial<StaffDraft> }>) {
     if (this.data.publishing || this.data.loading || this.data.loadError) return;
-    const { field, value } = event.detail;
-    if (field === "id" || !(field in this.data.form)) return;
-    const form = { ...this.data.form, [field]: value };
+    const form = { ...this.data.form, ...event.detail.changes };
     this.setData({
       form,
       fieldErrors: this.validateFields ? staffFieldErrors(form) : {},
       publishError: "",
     });
     if (!this.persist()) this.setData({ publishError: draftSaveError });
+  },
+  onFormBusy(event: WechatMiniprogram.CustomEvent<{ busy: boolean }>) {
+    this.setData({ formBusy: event.detail.busy });
   },
   persist(): boolean {
     if (this.data.invalid) return false;
@@ -92,7 +94,16 @@ Page({
     const draft = readDraft();
     const form = this.data.form;
     const exists = draft.staff.some((staff) => staff.id === form.id);
-    if (!exists && !form.name && !form.title && !form.skills && !form.description) return true;
+    if (
+      !exists &&
+      !form.name &&
+      !form.title &&
+      !form.skills &&
+      !form.description &&
+      !form.images.avatar &&
+      !form.images.gallery.length
+    )
+      return true;
     const staff = exists
       ? draft.staff.map((staff) => (staff.id === form.id ? form : staff))
       : [...draft.staff, form];
@@ -105,7 +116,13 @@ Page({
     this.persist();
   },
   async finish() {
-    if (this.data.publishing || this.data.loading || this.data.loadError || this.data.invalid)
+    if (
+      this.data.publishing ||
+      this.data.loading ||
+      this.data.loadError ||
+      this.data.invalid ||
+      this.data.formBusy
+    )
       return;
     this.validateFields = true;
     const fieldErrors = staffFieldErrors(this.data.form);
@@ -150,6 +167,7 @@ Page({
     }
   },
   preview() {
+    if (this.data.publishing || this.data.formBusy) return;
     if (!this.persist()) {
       this.setData({ publishError: draftSaveError });
       return;

@@ -15,4 +15,10 @@
       "migrations_dir": "migrations",
     },
   ],
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "iparty-oos",
+    },
+  ],
 }

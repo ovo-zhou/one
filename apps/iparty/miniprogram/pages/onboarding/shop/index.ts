@@ -19,7 +19,7 @@ Page({
     saveError: "",
     loading: false,
     loadError: "",
-    choosingLocation: false,
+    formBusy: false,
   },
   validateFields: false,
   onLoad(query: Record<string, string | undefined>) {
@@ -65,8 +65,8 @@ Page({
     });
     if (!this.persist()) this.setData({ saveError: draftSaveError });
   },
-  onLocationBusy(event: WechatMiniprogram.CustomEvent<{ busy: boolean }>) {
-    this.setData({ choosingLocation: event.detail.busy });
+  onFormBusy(event: WechatMiniprogram.CustomEvent<{ busy: boolean }>) {
+    this.setData({ formBusy: event.detail.busy });
   },
   persist(): boolean {
     // Management loads the current published shop directly. Failed loads or
@@ -82,8 +82,7 @@ Page({
     this.persist();
   },
   async next() {
-    if (this.data.saving || this.data.loading || this.data.loadError || this.data.choosingLocation)
-      return;
+    if (this.data.saving || this.data.loading || this.data.loadError || this.data.formBusy) return;
     this.validateFields = true;
     const fieldErrors = shopFieldErrors(this.data.form);
     this.setData({ fieldErrors, saveError: "" });

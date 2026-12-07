@@ -1,13 +1,29 @@
 <view wx:if="{{!available}}" class="page"><view class="card empty"><text class="empty-title">{{loading ? '正在加载名片' : '这张名片暂不可查看'}}</text><text class="muted">{{error || (loading ? '请稍候' : '本地草稿不存在或名片尚未发布。')}}</text><button class="primary" bindtap="home">了解 iparty</button></view></view>
 <view wx:else class="detail">
   <view wx:if="{{preview}}" class="preview-notice">{{mode === 'local' ? '本地资料预览 · 联系和预约不可用' : '商家预览 · 联系和预约不可用'}}</view>
-  <view class="portrait"><text class="portrait-word">{{staff.name || '待填写姓名'}}</text><text class="portrait-caption">人物照片待上传</text><view class="portrait-ring ring-one"></view><view class="portrait-ring ring-two"></view></view>
+  <view class="portrait">
+    <image wx:if="{{staffImages.avatar}}" class="portrait-image" src="{{staffImages.avatar}}" mode="aspectFill" data-group="staff" data-type="avatar" data-src="{{staffImages.avatar}}" bindtap="previewImage" binderror="hideBrokenAvatar" />
+    <block wx:else><text class="portrait-word">{{staff.name || '待填写姓名'}}</text><view class="portrait-ring ring-one"></view><view class="portrait-ring ring-two"></view></block>
+  </view>
   <view class="profile">
     <text class="person-title">{{staff.name || '未命名人员'}}</text><text class="role">{{staff.title || '待完善岗位'}}</text>
     <view class="skills">{{staff.skills || '待完善擅长项目'}}</view>
-    <view class="section"><text class="section-title">详细介绍</text><text class="bio">{{staff.description || '还没有填写个人介绍。'}}</text></view>
+    <view wx:if="{{staff.description || staffImages.gallery.length}}" class="section">
+      <text class="section-title">详细介绍</text><text wx:if="{{staff.description}}" class="bio">{{staff.description}}</text>
+      <view wx:if="{{staffImages.gallery.length}}" class="profile-gallery">
+        <image wx:for="{{staffImages.gallery}}" wx:key="*this" class="gallery-image" src="{{item}}" mode="aspectFill" lazy-load="{{true}}" data-group="staff" data-src="{{item}}" bindtap="previewImage" />
+      </view>
+    </view>
     <view class="section card">
-      <text class="shop-label">所在店铺</text><text class="shop-name">{{shop.name || '待填写店铺名称'}}</text><text class="bio">{{shop.description || '还没有填写店铺介绍。'}}</text>
+      <text class="shop-label">所在店铺</text>
+      <view class="shop-identity">
+        <image wx:if="{{shopImages.avatar}}" class="shop-avatar" src="{{shopImages.avatar}}" mode="aspectFill" data-group="shop" data-type="avatar" data-src="{{shopImages.avatar}}" bindtap="previewImage" binderror="hideBrokenAvatar" />
+        <text class="shop-name">{{shop.name || '待填写店铺名称'}}</text>
+      </view>
+      <text wx:if="{{shop.description}}" class="bio">{{shop.description}}</text>
+      <view wx:if="{{shopImages.gallery.length}}" class="profile-gallery">
+        <image wx:for="{{shopImages.gallery}}" wx:key="*this" class="gallery-image" src="{{item}}" mode="aspectFill" lazy-load="{{true}}" data-group="shop" data-src="{{item}}" bindtap="previewImage" />
+      </view>
       <view class="shop-meta"><text>门店位置</text><text wx:if="{{shop.locationName}}">{{shop.locationName}}</text><text>{{fullAddress || '待填写'}}</text><button wx:if="{{hasLocation}}" class="text-button location-link" bindtap="openLocation">查看位置 ↗</button></view>
       <view class="shop-meta"><text>营业时间</text><block wx:if="{{hoursRows.length}}"><view wx:for="{{hoursRows}}" wx:key="index">{{item.daysLabel}}　{{item.timeLabel}}</view><view wx:if="{{hasRestDays}}" class="hours-rest">其余星期休息</view></block><text wx:else>{{shop.legacyBusinessHours || '请联系商家确认'}}</text></view>
     </view>

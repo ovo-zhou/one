@@ -1,8 +1,15 @@
 import type { BusinessHours } from "../utils/business-hours";
 
+export type ProfileImages = { avatar: string; gallery: string[] };
+
+export function emptyProfileImages(): ProfileImages {
+  return { avatar: "", gallery: [] };
+}
+
 export type ShopDraft = {
   name: string;
   description: string;
+  images: ProfileImages;
   address: string;
   locationName: string;
   addressDetail: string;
@@ -21,6 +28,7 @@ export type StaffDraft = {
   title: string;
   skills: string;
   description: string;
+  images: ProfileImages;
 };
 
 export type OnboardingDraft = {
@@ -34,6 +42,7 @@ export function emptyShop(): ShopDraft {
   return {
     name: "",
     description: "",
+    images: emptyProfileImages(),
     address: "",
     locationName: "",
     addressDetail: "",
@@ -47,5 +56,5 @@ export function emptyShop(): ShopDraft {
 }
 
 export function emptyStaff(): StaffDraft {
-  return { id: "", name: "", title: "", skills: "", description: "" };
+  return { id: "", name: "", title: "", skills: "", description: "", images: emptyProfileImages() };
 }

@@ -2,6 +2,7 @@ import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-or
 
 export const roles = ["customer", "merchant", "super_admin"] as const;
 export type Role = (typeof roles)[number];
+export type ProfileImages = { avatar: string; gallery: string[] };
 export const bookingStatuses = [
   "pending",
   "confirmed",
@@ -46,6 +47,7 @@ export const shops = sqliteTable(
       .references(() => users.id),
     name: text("name").notNull(),
     description: text("description").notNull(),
+    images: text("images", { mode: "json" }).$type<ProfileImages>(),
     address: text("address").notNull(),
     locationName: text("location_name").notNull(),
     addressDetail: text("address_detail").notNull().default(""),
@@ -83,10 +85,18 @@ export const staff = sqliteTable(
     title: text("title").notNull(),
     skills: text("skills").notNull(),
     description: text("description").notNull(),
+    images: text("images", { mode: "json" }).$type<ProfileImages>(),
     sortOrder: integer("sort_order").notNull(),
   },
   (table) => [uniqueIndex("staff_shop_client_unique").on(table.shopId, table.clientId)],
 );
+
+export const profileImages = sqliteTable("profile_images", {
+  id: text("id").primaryKey(),
+  ownerId: text("owner_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+});
 
 export const authRateLimits = sqliteTable("auth_rate_limits", {
   key: text("key").primaryKey(),

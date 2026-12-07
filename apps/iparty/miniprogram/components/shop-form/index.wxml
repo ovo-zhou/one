@@ -3,16 +3,18 @@
 <view class="field">
   <template is="field-input" data="{{label: '店铺名称', required: true, placeholder: '填写对外展示的店铺名称', maxlength: 40, value: form.name, disabled: disabled, field: 'name', inputHandler: 'onInput', error: errors.name}}" />
 </view>
+<profile-image-picker label="店铺头像" paths="{{[form.images.avatar]}}" draft="{{draft}}" disabled="{{disabled || locating || showPrivacy || hoursEditing}}" locked="{{choosingImages}}" data-field="avatar" bind:change="onImageChange" bind:busy="onImageBusy" />
 <view class="field">
   <template is="field-heading" data="{{label: '店铺介绍'}}" />
   <textarea class="textarea" placeholder="介绍你的店铺、服务理念或特色" maxlength="500" value="{{form.description}}" disabled="{{disabled}}" data-field="description" bindinput="onInput" />
   <template is="field-error" data="{{message: errors.description}}" />
 </view>
+<profile-image-picker label="店铺介绍图片" paths="{{form.images.gallery}}" max="{{maxGalleryImages}}" draft="{{draft}}" disabled="{{disabled || locating || showPrivacy || hoursEditing}}" locked="{{choosingImages}}" data-field="gallery" bind:change="onImageChange" bind:busy="onImageBusy" />
 <view class="field">
   <template is="field-heading" data="{{label: '门店位置', required: true}}" />
   <view class="input location-picker">
     <input class="location-input" value="{{hasLocation ? form.locationName : ''}}" placeholder="{{locating ? '正在打开地图…' : '选择门店地址'}}" disabled="{{true}}" aria-hidden="{{true}}" />
-    <button class="text-button location-action" bindtap="chooseLocation" disabled="{{disabled || locating || showPrivacy || hoursEditing}}" aria-label="{{locating ? '正在打开地图' : hasLocation ? form.locationName + '，重新选择门店地址' : '选择门店地址'}}">
+    <button class="text-button location-action" bindtap="chooseLocation" disabled="{{disabled || locating || showPrivacy || hoursEditing || choosingImages}}" aria-label="{{locating ? '正在打开地图' : hasLocation ? form.locationName + '，重新选择门店地址' : '选择门店地址'}}">
       <text wx:if="{{hasLocation}}">重新选择</text>
       <view wx:else class="location-pin" aria-hidden="{{true}}"></view>
     </button>

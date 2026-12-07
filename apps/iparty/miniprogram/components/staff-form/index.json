@@ -1,1 +1,4 @@
-{ "component": true }
+{
+  "component": true,
+  "usingComponents": { "profile-image-picker": "../profile-image-picker/index" }
+}

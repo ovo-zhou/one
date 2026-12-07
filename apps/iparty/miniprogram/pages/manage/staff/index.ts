@@ -1,9 +1,10 @@
 import { deleteStaff, getMerchantProfile, type MerchantProfile } from "../../../api/merchant";
 import { introShareContent, staffShareContent } from "../../../utils/staff-share";
+import { publicImageSrc } from "../../../api/profile-images";
 
 Page({
   data: {
-    staff: [] as MerchantProfile["staff"],
+    staff: [] as (MerchantProfile["staff"][number] & { avatarSrc: string })[],
     shopName: "",
     loading: true,
     refreshing: false,
@@ -21,7 +22,11 @@ Page({
     try {
       const { profile } = await getMerchantProfile(refresh);
       this.setData({
-        staff: profile?.staff ?? [],
+        staff:
+          profile?.staff.map((person) => ({
+            ...person,
+            avatarSrc: profile.status === "active" ? publicImageSrc(person.images.avatar) : "",
+          })) ?? [],
         shopName: profile?.shop.name ?? "",
         shopStatus: profile?.status ?? "active",
         statusReason: profile?.statusReason ?? "",
@@ -34,6 +39,12 @@ Page({
   },
   retry() {
     void this.loadStaff(true);
+  },
+  hideBrokenAvatar(event: WechatMiniprogram.BaseEvent) {
+    const index = this.data.staff.findIndex(
+      (person) => person.id === event.currentTarget.dataset.id,
+    );
+    if (index >= 0) this.setData({ [`staff[${index}].avatarSrc`]: "" });
   },
   async refreshStaff() {
     if (this.data.deleting || this.data.refreshing) return;

@@ -5,6 +5,7 @@
   <input class="input" placeholder="填写对外展示的名字" maxlength="30" value="{{form.name}}" disabled="{{disabled}}" data-field="name" bindinput="onInput" />
   <template is="field-error" data="{{message: errors.name}}" />
 </view>
+<profile-image-picker label="人员头像" paths="{{[form.images.avatar]}}" draft="{{draft}}" disabled="{{disabled}}" locked="{{choosingImages}}" data-field="avatar" bind:change="onImageChange" bind:busy="onImageBusy" />
 <view class="field">
   <template is="field-heading" data="{{label: '岗位名称', required: true}}" />
   <input class="input" placeholder="如：美容师、护理师、家政服务师" maxlength="40" value="{{form.title}}" disabled="{{disabled}}" data-field="title" bindinput="onInput" />
@@ -20,3 +21,4 @@
   <textarea class="textarea" placeholder="说说服务特色、工作经验或服务理念" maxlength="600" value="{{form.description}}" disabled="{{disabled}}" data-field="description" bindinput="onInput" />
   <template is="field-error" data="{{message: errors.description}}" />
 </view>
+<profile-image-picker label="个人介绍图片" paths="{{form.images.gallery}}" max="{{maxGalleryImages}}" draft="{{draft}}" disabled="{{disabled}}" locked="{{choosingImages}}" data-field="gallery" bind:change="onImageChange" bind:busy="onImageBusy" />

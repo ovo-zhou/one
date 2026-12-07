@@ -1,7 +1,14 @@
-import type { OnboardingDraft, ShopDraft, StaffDraft } from "../models/draft";
+import {
+  emptyProfileImages,
+  type OnboardingDraft,
+  type ProfileImages,
+  type ShopDraft,
+  type StaffDraft,
+} from "../models/draft";
 import { request } from "../utils/request";
 import { authenticatedRequest } from "../utils/authenticated-request";
 import { adminShopGroup, adminShopsGroup, merchantProfileGroup } from "./cache-groups";
+import { uploadProfileImages } from "./profile-images";
 
 export type MerchantProfile = {
   shop: ShopDraft;
@@ -14,41 +21,71 @@ export type MerchantProfile = {
 // The same shop and staff also appear in the administrator's views.
 const profileChanges = [merchantProfileGroup, adminShopsGroup, adminShopGroup];
 
-export function getMerchantProfile(refresh = false) {
-  return authenticatedRequest<{ profile: MerchantProfile | null }>("/api/v1/merchant/profile", {
+type ProfileResponse<T> = Omit<T, "images"> & { images?: ProfileImages | null };
+
+function readProfileImages<T>(
+  value: ProfileResponse<T>,
+): Omit<T, "images"> & { images: ProfileImages } {
+  return { ...value, images: value.images ?? emptyProfileImages() };
+}
+
+export async function getMerchantProfile(
+  refresh = false,
+): Promise<{ profile: MerchantProfile | null }> {
+  const { profile } = await authenticatedRequest<{
+    profile:
+      | (Omit<MerchantProfile, "shop" | "staff"> & {
+          shop: ProfileResponse<ShopDraft>;
+          staff: ProfileResponse<MerchantProfile["staff"][number]>[];
+        })
+      | null;
+  }>("/api/v1/merchant/profile", {
     cache: { group: merchantProfileGroup, refresh },
   });
+  if (!profile) return { profile: null };
+  return {
+    profile: {
+      ...profile,
+      shop: readProfileImages(profile.shop),
+      staff: profile.staff.map(readProfileImages),
+    },
+  };
 }
 
-export function publishProfile(draft: OnboardingDraft) {
+export async function publishProfile(draft: OnboardingDraft) {
+  const shop = await uploadProfileImages(draft.shop);
+  const staff: StaffDraft[] = [];
+  for (const person of draft.staff) staff.push(await uploadProfileImages(person));
   return authenticatedRequest<{ updatedAt: number }>("/api/v1/merchant/profile", {
     method: "PUT",
-    data: { shop: draft.shop, staff: draft.staff },
+    data: { shop, staff },
     invalidates: profileChanges,
   });
 }
 
-export function updateShop(shop: ShopDraft) {
+export async function updateShop(shop: ShopDraft) {
   return authenticatedRequest<{ updatedAt: number }>("/api/v1/merchant/shop", {
     method: "PUT",
-    data: shop,
+    data: await uploadProfileImages(shop),
     invalidates: profileChanges,
   });
 }
 
-export function saveStaff(person: StaffDraft) {
+export async function saveStaff(person: StaffDraft) {
   return authenticatedRequest<{ updatedAt: number }>("/api/v1/merchant/staff", {
     method: "PUT",
-    data: person,
+    data: await uploadProfileImages(person),
     invalidates: profileChanges,
   });
 }
 
-export function getPublicStaff(id: string) {
+export async function getPublicStaff(id: string) {
   // A deleted staff member or a stopped shop must not be served from a local cache.
-  return request<{ shop: ShopDraft; staff: StaffDraft }>(
-    `/api/v1/public/staff/${encodeURIComponent(id)}`,
-  );
+  const { shop, staff } = await request<{
+    shop: ProfileResponse<ShopDraft>;
+    staff: ProfileResponse<StaffDraft>;
+  }>(`/api/v1/public/staff/${encodeURIComponent(id)}`);
+  return { shop: readProfileImages(shop), staff: readProfileImages(staff) };
 }
 
 export function deleteStaff(id: string) {

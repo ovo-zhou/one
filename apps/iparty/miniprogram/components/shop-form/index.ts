@@ -2,6 +2,7 @@ import { emptyShop, type ShopDraft } from "../../models/draft";
 import { hasShopLocation } from "../../utils/shop-location";
 import { businessHoursMessage, businessHoursRows, weekdays } from "../../utils/business-hours";
 import type { ShopFieldErrors } from "../../utils/draft";
+import { maxGalleryImages } from "../../utils/profile-image-files";
 
 Component({
   options: { styleIsolation: "apply-shared" },
@@ -9,9 +10,12 @@ Component({
     form: { type: Object, value: emptyShop() },
     errors: { type: Object, value: {} as ShopFieldErrors },
     disabled: { type: Boolean, value: false },
+    draft: { type: Boolean, value: false },
   },
   data: {
     locating: false,
+    choosingImages: false,
+    maxGalleryImages,
     showPrivacy: false,
     privacyContractName: "",
     locationError: "",
@@ -40,15 +44,32 @@ Component({
         canAddHours: form.businessHours.reduce((count, group) => count + group.days.length, 0) < 7,
       });
     },
-    "locating, showPrivacy, hoursEditing"(
+    "locating, showPrivacy, hoursEditing, choosingImages"(
       locating: boolean,
       showPrivacy: boolean,
       hoursEditing: boolean,
+      choosingImages: boolean,
     ) {
-      this.triggerEvent("busy", { busy: locating || showPrivacy || hoursEditing });
+      this.triggerEvent("busy", {
+        busy: locating || showPrivacy || hoursEditing || choosingImages,
+      });
     },
   },
   methods: {
+    onImageBusy(event: WechatMiniprogram.CustomEvent<{ busy: boolean }>) {
+      this.setData({ choosingImages: event.detail.busy });
+    },
+    onImageChange(event: WechatMiniprogram.CustomEvent<{ paths: string[] }>) {
+      const images = (this.data.form as ShopDraft).images;
+      const { paths } = event.detail;
+      const changes: Partial<ShopDraft> = {
+        images:
+          event.currentTarget.dataset.field === "avatar"
+            ? { ...images, avatar: paths[0] ?? "" }
+            : { ...images, gallery: paths },
+      };
+      this.triggerEvent("change", { changes });
+    },
     preventHoursBubble() {},
     onInput(event: WechatMiniprogram.Input) {
       if (this.data.disabled || this.data.locating || this.data.showPrivacy) return;
@@ -63,7 +84,8 @@ Component({
         this.data.disabled ||
         this.data.locating ||
         this.data.showPrivacy ||
-        this.data.hoursEditing
+        this.data.hoursEditing ||
+        this.data.choosingImages
       )
         return;
       const index =
@@ -155,7 +177,8 @@ Component({
         this.data.disabled ||
         this.data.locating ||
         this.data.showPrivacy ||
-        this.data.hoursEditing
+        this.data.hoursEditing ||
+        this.data.choosingImages
       )
         return;
       this.setData({ locating: true, locationError: "" });

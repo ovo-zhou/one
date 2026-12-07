@@ -1,0 +1,17 @@
+<import src="../../templates/form-field.wxml" />
+
+<view class="field">
+  <template is="field-heading" data="{{label: label + '（选填）', description: '最多 ' + max + ' 张，单张不超过 3 MB，保存后公开展示。'}}" />
+  <view class="image-grid">
+    <view wx:for="{{thumbnails}}" wx:key="path" class="image-tile">
+      <image wx:if="{{item.src}}" class="thumbnail" src="{{item.src}}" mode="aspectFill" data-path="{{item.path}}" bindtap="preview" binderror="loadPrivateThumbnail" />
+      <text wx:else class="hint">图片不可用</text>
+      <button class="remove-image" aria-label="移除图片" data-path="{{item.path}}" bindtap="remove" disabled="{{disabled || locked || choosing}}">×</button>
+    </view>
+    <button wx:if="{{max === 1 || thumbnails.length < max}}" class="choose-image" bindtap="choose" disabled="{{disabled || locked || choosing}}">
+      <text class="choose-symbol">＋</text>
+      <text>{{max === 1 && thumbnails.length ? '更换头像' : '选图片'}}</text>
+    </button>
+  </view>
+  <template is="field-error" data="{{message: error}}" />
+</view>
