@@ -1,0 +1,32 @@
+<view class="page {{!loading && !unavailable && !error ? 'with-share-footer' : ''}}">
+  <view wx:if="{{loading}}" class="card empty">
+    <text class="empty-title">正在加载服务人员合集</text>
+  </view>
+  <view wx:elif="{{unavailable || error}}" class="card empty">
+    <text class="empty-title">{{unavailable ? '这份合集暂不可查看' : '合集加载失败'}}</text>
+    <text class="muted">{{unavailable ? '分享链接无效，或店铺及所选人员已不可查看。' : error}}</text>
+    <navigator wx:if="{{unavailable}}" class="collection-home" url="/pages/index/index?intro=1" open-type="reLaunch">了解 iparty ↗</navigator>
+    <button wx:else class="text-button retry-collection" bindtap="retry">重新加载</button>
+  </view>
+  <block wx:else>
+    <view wx:if="{{preview}}" class="local-notice collection-preview">分享预览 · 转发后，对方可以查看名片和预约</view>
+    <view class="collection-heading">
+      <text class="eyebrow">服务人员合集</text>
+      <text class="page-title">{{shopName}}</text>
+      <text class="muted">{{staff.length}} 位服务人员 · 点击查看名片</text>
+    </view>
+    <navigator wx:for="{{staff}}" wx:key="id" class="card collection-person" url="{{item.detailPath}}">
+      <image wx:if="{{item.avatarSrc}}" class="initial collection-avatar" src="{{item.avatarSrc}}" mode="aspectFill" lazy-load="{{true}}" data-id="{{item.id}}" binderror="hideBrokenAvatar" />
+      <view wx:else class="initial collection-avatar">{{item.name}}</view>
+      <view class="collection-person-info">
+        <text class="collection-person-name">{{item.name}}</text>
+        <text class="muted">{{item.title}}</text>
+        <text class="hint collection-skills">{{item.skills}}</text>
+      </view>
+      <text class="collection-chevron" aria-hidden="{{true}}">›</text>
+    </navigator>
+    <view class="collection-footer">
+      <button class="primary" open-type="share">{{preview ? '分享已选 ' + staff.length + ' 人' : '转发这份合集'}}</button>
+    </view>
+  </block>
+</view>

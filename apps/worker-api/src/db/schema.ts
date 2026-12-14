@@ -1,4 +1,12 @@
-import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import {
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 export const roles = ["customer", "merchant", "super_admin"] as const;
 export type Role = (typeof roles)[number];
@@ -89,6 +97,39 @@ export const staff = sqliteTable(
     sortOrder: integer("sort_order").notNull(),
   },
   (table) => [uniqueIndex("staff_shop_client_unique").on(table.shopId, table.clientId)],
+);
+
+export const staffCollections = sqliteTable(
+  "staff_collections",
+  {
+    id: text("id").primaryKey(),
+    shopId: text("shop_id")
+      .notNull()
+      .references(() => shops.id, { onDelete: "cascade" }),
+    requestKey: text("request_key").notNull(),
+    selectionHash: text("selection_hash").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("staff_collections_shop_request_unique").on(table.shopId, table.requestKey),
+  ],
+);
+
+export const staffCollectionMembers = sqliteTable(
+  "staff_collection_members",
+  {
+    collectionId: text("collection_id")
+      .notNull()
+      .references(() => staffCollections.id, { onDelete: "cascade" }),
+    staffId: text("staff_id")
+      .notNull()
+      .references(() => staff.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.collectionId, table.staffId] }),
+    index("staff_collection_members_staff_idx").on(table.staffId),
+  ],
 );
 
 export const profileImages = sqliteTable("profile_images", {

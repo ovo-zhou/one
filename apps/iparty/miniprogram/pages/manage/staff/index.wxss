@@ -28,10 +28,38 @@ page {
   border-top: 2rpx solid #e9ecdf;
   background: #f7f7ef;
 }
-.staff-footer button.add-staff {
-  width: 100%;
+.staff-footer-actions {
+  display: flex;
+  gap: 16rpx;
+}
+.staff-footer-actions .footer-primary,
+.staff-footer-actions .footer-secondary {
+  width: auto;
   max-width: none;
   margin: 0;
+}
+.staff-footer-actions .footer-primary {
+  flex: 1;
+  min-width: 0;
+}
+.staff-footer-actions .footer-secondary {
+  flex-shrink: 0;
+  padding: 0 28rpx;
+}
+.collection-error {
+  margin: 0 0 16rpx;
+}
+.selection-hint {
+  margin-bottom: 20rpx;
+  color: #526d57;
+  font-size: 26rpx;
+}
+.staff-card.staff-selected {
+  border-color: #adc2a5;
+  background: #f0f5e9;
+}
+.person-checkbox {
+  flex-shrink: 0;
 }
 .person-row {
   display: flex;
@@ -39,6 +67,7 @@ page {
   gap: 22rpx;
 }
 .initial {
+  flex-shrink: 0;
   width: 92rpx;
   height: 112rpx;
   overflow: hidden;

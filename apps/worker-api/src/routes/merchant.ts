@@ -11,6 +11,7 @@ import { merchantBookingRoutes } from "./bookings";
 import { businessHoursSchema, readBusinessHours } from "../core/business-hours";
 import { profileImagesSchema, verifyProfileImages } from "../core/profile-images";
 import { merchantImageRoutes, publicImageRoutes } from "./profile-images";
+import { merchantStaffCollectionRoutes, publicStaffCollectionRoutes } from "./staff-collections";
 
 const shopSchema = z
   .object({
@@ -77,6 +78,7 @@ const staffFields = {
 export const merchantRoutes = new Hono<AppEnv>()
   .use("*", authenticate)
   .route("/images", merchantImageRoutes)
+  .route("/", merchantStaffCollectionRoutes)
   .get("/profile", requireMerchant, async (c) => {
     const db = createDb(c.env.DB);
     const [shop] = await db
@@ -297,6 +299,7 @@ export const merchantRoutes = new Hono<AppEnv>()
 
 export const publicRoutes = new Hono<AppEnv>()
   .route("/images", publicImageRoutes)
+  .route("/", publicStaffCollectionRoutes)
   .get("/staff/:id", async (c) => {
     const id = c.req.param("id");
     if (!/^[a-f0-9]{64}$/.test(id))

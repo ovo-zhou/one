@@ -7,6 +7,8 @@
     "pages/manage/staff/index",
     "pages/manage/appointments/index",
     "pages/staff/detail/index",
+    "pages/staff/collection/index",
+    "pages/image-preview/index",
     "pages/customer/booking/index",
     "pages/customer/bookings/index",
     "pages/customer/booking-detail/index",

@@ -20,6 +20,7 @@ Component({
   data: {
     thumbnails: [] as Thumbnail[],
     choosing: false,
+    openingPreview: false,
     error: "",
   },
   observers: {
@@ -36,9 +37,8 @@ Component({
   methods: {
     async choose() {
       if (this.data.disabled || this.data.locked || this.data.choosing) return;
-      const { max, draft } = this.data;
-      const current = this.data.thumbnails.map(({ path }) => path);
-      const count = max === 1 ? 1 : max - current.length;
+      const { max, draft, thumbnails } = this.data;
+      const count = Math.min(max - thumbnails.length, 9);
       if (count < 1) return;
       this.setData({ choosing: true, error: "" });
       this.triggerEvent("busy", { busy: true });
@@ -70,7 +70,7 @@ Component({
           if (!/^(jpe?g|png|webp)$/.test(type)) throw new Error("请选择 JPG、PNG 或 WebP 图片");
           paths.push(draft ? await saveDraftImage(file.tempFilePath, type) : file.tempFilePath);
         }
-        this.triggerEvent("change", { paths: max === 1 ? paths : [...current, ...paths] });
+        this.triggerEvent("change", { paths: [...thumbnails.map(({ path }) => path), ...paths] });
       } catch (error) {
         if (draft) paths.forEach(removeDraftImage);
         this.setData({ error: error instanceof Error ? error.message : "选择图片失败，请重试" });
@@ -79,33 +79,40 @@ Component({
         this.triggerEvent("busy", { busy: false });
       }
     },
-    async loadPrivateThumbnail(event: WechatMiniprogram.BaseEvent) {
-      const path = String(event.currentTarget.dataset.path);
-      const thumbnail = this.data.thumbnails.find((item) => item.path === path);
-      if (!thumbnail || thumbnail.src !== publicImageSrc(path)) return;
-      const src = isUploadedImage(path) ? await downloadOwnImage(path).catch(() => "") : "";
+    async onThumbnailError(event: WechatMiniprogram.BaseEvent) {
+      const { path, src } = event.currentTarget.dataset;
+      if (!this.data.thumbnails.some((item) => item.path === path && item.src === src)) return;
+      const fallback =
+        isUploadedImage(path) && src === publicImageSrc(path)
+          ? await downloadOwnImage(path).catch(() => "")
+          : "";
       this.setData({
-        thumbnails: this.data.thumbnails.map((item) => (item.path === path ? { path, src } : item)),
+        thumbnails: this.data.thumbnails.map((item) =>
+          item.path === path && item.src === src ? { path, src: fallback } : item,
+        ),
       });
     },
     preview(event: WechatMiniprogram.TouchEvent) {
-      if (this.data.disabled || this.data.locked || this.data.choosing) return;
-      const current = this.data.thumbnails.find(
-        ({ path }) => path === event.currentTarget.dataset.path,
-      )?.src;
-      if (current)
-        wx.previewImage({
-          current,
-          urls: this.data.thumbnails.map(({ src }) => src).filter(Boolean),
-        });
+      const { disabled, locked, choosing, openingPreview, thumbnails } = this.data;
+      const index = Number(event.currentTarget.dataset.index);
+      if (disabled || locked || choosing || openingPreview || !thumbnails[index]) return;
+      this.setData({ openingPreview: true });
+      wx.navigateTo({
+        url: "/pages/image-preview/index",
+        success: ({ eventChannel }) =>
+          eventChannel.emit("previewImages", { images: thumbnails, index }),
+        fail: () => wx.showToast({ title: "无法打开图片预览", icon: "none" }),
+        complete: () => this.setData({ openingPreview: false }),
+      });
     },
     remove(event: WechatMiniprogram.TouchEvent) {
       if (this.data.disabled || this.data.locked || this.data.choosing) return;
+      const imageIndex = Number(event.currentTarget.dataset.index);
       this.setData({ error: "" });
       this.triggerEvent("change", {
         paths: this.data.thumbnails
-          .map(({ path }) => path)
-          .filter((path) => path !== event.currentTarget.dataset.path),
+          .filter((_, index) => index !== imageIndex)
+          .map(({ path }) => path),
       });
     },
   },

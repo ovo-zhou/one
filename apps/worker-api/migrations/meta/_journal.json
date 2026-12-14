@@ -29,6 +29,13 @@
       "when": 1796609072075,
       "tag": "0003_profile_images",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797222204133,
+      "tag": "0004_staff_collections",
+      "breakpoints": true
     }
   ]
 }

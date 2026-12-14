@@ -1,22 +1,36 @@
+@import "../../styles/image-close-icon.wxss";
+
 .image-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14rpx;
 }
 
-.image-tile,
-.choose-image {
+.image-tile {
   position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 16rpx;
+  background: #000;
+}
+
+/* A 16:9 grid cell, including on WebViews without CSS aspect-ratio. */
+.image-tile::before {
+  display: block;
+  padding-top: 56.25%;
+  content: "";
+}
+
+.thumbnail-target,
+.image-tile .choose-image {
+  position: absolute;
+  top: 0;
+  left: 0;
   display: flex;
-  box-sizing: border-box;
   width: 100%;
-  height: 150rpx;
+  height: 100%;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  margin: 0;
-  border-radius: 16rpx;
-  background: #eaf0df;
 }
 
 .thumbnail {
@@ -24,13 +38,27 @@
   height: 100%;
 }
 
-.choose-image {
+.thumbnail-error {
+  color: #fff;
+  font-size: 22rpx;
+}
+
+.image-tile .choose-image {
+  min-width: 0;
   flex-direction: column;
-  gap: 6rpx;
+  gap: 4rpx;
+  margin: 0;
   padding: 0;
   border: 2rpx dashed #c3cdb6;
+  border-radius: inherit;
+  background: #eaf0df;
   color: #496344;
   font-size: 24rpx;
+  line-height: 1.2;
+}
+
+.image-tile .choose-image[disabled] {
+  color: #737c68;
 }
 
 .choose-symbol {
@@ -38,20 +66,32 @@
   line-height: 1;
 }
 
-.remove-image {
+.image-tile .remove-image {
   position: absolute;
-  top: 6rpx;
-  right: 6rpx;
+  top: 0;
+  right: 0;
   display: flex;
-  width: 48rpx;
-  height: 48rpx;
+  width: 64rpx;
+  min-width: 0;
+  height: 64rpx;
   align-items: center;
   justify-content: center;
   margin: 0;
   padding: 0;
-  border-radius: 50%;
-  background: rgba(30, 45, 33, 0.8);
-  color: white;
-  font-size: 32rpx;
-  line-height: 1;
+  border: 0;
+  background: transparent;
+}
+
+.image-tile .remove-image::after,
+.image-tile .choose-image::after {
+  border: 0;
+}
+
+.remove-image .image-close-icon {
+  width: 42rpx;
+  height: 42rpx;
+}
+
+.remove-image[disabled] .image-close-icon {
+  opacity: 0.5;
 }

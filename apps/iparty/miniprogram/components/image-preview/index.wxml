@@ -1,0 +1,16 @@
+<view class="preview">
+  <swiper wx:if="{{slides.length}}" class="preview-swiper" style="{{contentTop > 0 ? 'top: ' + contentTop + 'px;' : ''}}" current="{{current}}" bindchange="changeImage">
+    <swiper-item wx:for="{{slides}}" wx:key="index">
+      <image wx:if="{{item.src}}" class="preview-image" src="{{item.src}}" mode="aspectFit" data-index="{{index}}" data-src="{{item.src}}" binderror="onImageError" />
+      <view wx:else class="preview-status">
+        <text>{{item.loading ? '正在加载图片…' : '图片加载失败'}}</text>
+        <button wx:if="{{!item.loading}}" class="retry-image" data-index="{{index}}" bindtap="retryImage">重试</button>
+      </view>
+    </swiper-item>
+  </swiper>
+  <view wx:else class="preview-status">暂无图片</view>
+  <button class="close-preview" style="{{menuTop > 0 ? 'top: ' + menuTop + 'px;' : ''}}" aria-label="关闭图片预览" bindtap="close">
+    <view class="image-close-icon" aria-hidden="{{true}}" />
+  </button>
+  <text wx:if="{{slides.length > 1}}" class="preview-count">{{current + 1}} / {{slides.length}}</text>
+</view>

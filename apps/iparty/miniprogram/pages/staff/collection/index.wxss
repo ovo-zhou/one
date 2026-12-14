@@ -1,0 +1,72 @@
+.collection-preview {
+  margin-top: 0;
+}
+
+.collection-heading {
+  margin-bottom: 28rpx;
+}
+
+.collection-person {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 18rpx;
+  padding: 24rpx;
+}
+
+.collection-avatar {
+  flex-shrink: 0;
+  width: 92rpx;
+  height: 100rpx;
+  overflow: hidden;
+  font-size: 22rpx;
+}
+
+.collection-person-info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.collection-person-name {
+  display: block;
+  margin-bottom: 4rpx;
+  font-size: 31rpx;
+  font-weight: 600;
+}
+
+.collection-skills {
+  margin-top: 5rpx;
+}
+
+.collection-chevron {
+  color: #71876b;
+  font-size: 42rpx;
+}
+
+.collection-home,
+.retry-collection {
+  margin: 20rpx auto 0;
+  color: #526d57;
+  font-size: 25rpx;
+}
+
+.with-share-footer {
+  padding-bottom: calc(156rpx + env(safe-area-inset-bottom));
+}
+
+.collection-footer {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  padding: 24rpx 36rpx calc(24rpx + env(safe-area-inset-bottom));
+  border-top: 2rpx solid #e9ecdf;
+  background: #f7f7ef;
+}
+
+.collection-footer .primary {
+  max-width: none;
+  margin: 0;
+}

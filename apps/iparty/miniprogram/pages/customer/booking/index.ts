@@ -3,6 +3,7 @@ import { createBooking } from "../../../api/bookings";
 import { getPublicStaff } from "../../../api/merchant";
 import { emptyShop, emptyStaff } from "../../../models/draft";
 import { errorMessage } from "../../../utils/booking-view";
+import { uuid } from "../../../utils/uuid";
 
 type BookingFields = {
   contactName: string;
@@ -39,13 +40,6 @@ function validateBooking(values: BookingFields) {
   if (note.length > 500) fieldErrors.note = "备注最多 500 字";
   if (!consent) fieldErrors.consent = "请先勾选同意将本次预约信息提供给商家";
   return { fieldErrors, contactName, contactPhone, requestedAt, note };
-}
-
-function uuid(): string {
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
-    const value = Math.floor(Math.random() * 16);
-    return (char === "x" ? value : (value & 3) | 8).toString(16);
-  });
 }
 
 Page({

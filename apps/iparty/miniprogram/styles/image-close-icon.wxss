@@ -1,0 +1,28 @@
+.image-close-icon {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.image-close-icon::before,
+.image-close-icon::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 54%;
+  height: 2px;
+  border-radius: 1px;
+  background: #fff;
+  content: "";
+}
+
+.image-close-icon::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.image-close-icon::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}

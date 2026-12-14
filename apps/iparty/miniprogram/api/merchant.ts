@@ -88,6 +88,24 @@ export async function getPublicStaff(id: string) {
   return { shop: readProfileImages(shop), staff: readProfileImages(staff) };
 }
 
+export type PublicStaffCollection = {
+  shopName: string;
+  staff: (Pick<StaffDraft, "id" | "name" | "title" | "skills"> & { avatar: string })[];
+};
+
+export function createStaffCollection(staffIds: string[], requestKey: string) {
+  return authenticatedRequest<{ id: string }>("/api/v1/merchant/staff-collections", {
+    method: "POST",
+    data: { staffIds, requestKey },
+  });
+}
+
+export function getPublicStaffCollection(id: string) {
+  return request<PublicStaffCollection>(
+    `/api/v1/public/staff-collections/${encodeURIComponent(id)}`,
+  );
+}
+
 export function deleteStaff(id: string) {
   return authenticatedRequest<{ updatedAt: number }>(
     `/api/v1/merchant/staff/${encodeURIComponent(id)}`,
