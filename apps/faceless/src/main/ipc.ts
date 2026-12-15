@@ -1,17 +1,16 @@
-import { app, dialog, ipcMain, webContents } from 'electron'
-import { writeFile } from 'fs/promises'
+import { app, ipcMain, webContents } from 'electron'
 import {
   IPC,
   type ApiRequestPayload,
   type ApiRequestResponse,
   type AppInfo,
   type ModuleStatusEventPayload,
-  type PrefsPatch,
-  type TestImageSavePayload
+  type PrefsPatch
 } from '../shared/contracts'
 import { getPrefs, setPrefs } from './prefs'
 import { getAllServices, getService } from './services/registry'
 import { registerScreenshotIpc } from './screenshot/ipc'
+import { registerTestImageIpc } from './test-image'
 import { registerTranslateIpc } from './translate/ipc'
 import { applyTranslateShortcut, unregisterTranslateShortcut } from './translate/shortcut'
 import { applyTranslatePrefs } from './translate/manager'
@@ -72,6 +71,7 @@ function isHeader(value: unknown): value is [string, string] {
 /** Registers all main-process IPC handlers. Call once after app ready. */
 export function registerIpcHandlers(): void {
   registerScreenshotIpc()
+  registerTestImageIpc()
   registerTranslateIpc()
 
   ipcMain.handle(
@@ -149,22 +149,6 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle(IPC.updaterCheck, () => checkForUpdates())
   ipcMain.handle(IPC.updaterStart, () => startInAppUpdate({ notify: true }))
-
-  ipcMain.handle(IPC.testImageSave, async (_event, payload: TestImageSavePayload) => {
-    const ext = payload.format === 'jpeg' ? 'jpg' : payload.format
-    const filterName =
-      payload.format === 'png' ? 'PNG 图片' : payload.format === 'jpeg' ? 'JPEG 图片' : 'WebP 图片'
-    const { canceled, filePath } = await dialog.showSaveDialog({
-      title: '保存测试图',
-      defaultPath: payload.fileName.endsWith(`.${ext}`)
-        ? payload.fileName
-        : `${payload.fileName}.${ext}`,
-      filters: [{ name: filterName, extensions: [ext] }]
-    })
-    if (canceled || !filePath) return null
-    await writeFile(filePath, new Uint8Array(payload.data))
-    return filePath
-  })
 }
 
 /** Stops all running module services. Awaitable so callers can wait for the

@@ -95,6 +95,7 @@ const api = {
     ipcRenderer.invoke(IPC.screenshotPinResize, pinId, width, height),
   screenshotPinSetOpacity: (pinId: number, opacity: number) =>
     ipcRenderer.invoke(IPC.screenshotPinOpacity, pinId, opacity),
+  beginTestImageBatch: (count: number) => ipcRenderer.invoke(IPC.testImageBeginBatch, count),
   saveTestImage: (payload: TestImageSavePayload) => ipcRenderer.invoke(IPC.testImageSave, payload),
   sendApiRequest: (payload: ApiRequestPayload) =>
     ipcRenderer.invoke(IPC.apiRequest, payload) as Promise<ApiRequestResponse>,

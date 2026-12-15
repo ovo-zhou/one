@@ -16,6 +16,7 @@ export interface AppInfo {
 export type ScreenshotFormat = 'png' | 'jpeg' | 'webp'
 
 export type TestImageFormat = 'png' | 'jpeg' | 'webp'
+export const MAX_TEST_IMAGE_COUNT = 10
 
 export interface ScreenshotPrefs {
   format: ScreenshotFormat
@@ -80,6 +81,7 @@ export const IPC = {
   screenshotPinAction: 'screenshot:pinAction',
   screenshotPinResize: 'screenshot:pinResize',
   screenshotPinOpacity: 'screenshot:pinOpacity',
+  testImageBeginBatch: 'testImage:beginBatch',
   testImageSave: 'testImage:save',
   /** Renderer → main: send an API-client request outside Chromium CORS restrictions. */
   apiRequest: 'api:request',
@@ -141,6 +143,8 @@ export interface UpdaterProgressPayload {
 export interface TestImageSavePayload {
   fileName: string
   format: TestImageFormat
+  /** Directory returned by beginTestImageBatch; omit for the single-file save dialog. */
+  batchDir?: string
   /** Encoded image bytes, e.g. ArrayBuffer from canvas.toBlob(). */
   data: ArrayBuffer
 }
@@ -294,7 +298,9 @@ export interface ElectronApi {
   screenshotPinAction(pinId: number, action: ScreenshotPinAction): Promise<void>
   screenshotPinResize(pinId: number, width: number, height: number): Promise<void>
   screenshotPinSetOpacity(pinId: number, opacity: number): Promise<void>
-  /** Shows a save dialog and writes the image; returns the path or null on cancel. */
+  /** Choose a folder once for the next `count` images. */
+  beginTestImageBatch(count: number): Promise<string | null>
+  /** Writes the image; returns the path or null on cancel. */
   saveTestImage(payload: TestImageSavePayload): Promise<string | null>
   /** Sends an http(s) request in main so API tools are not limited by renderer CORS. */
   sendApiRequest(payload: ApiRequestPayload): Promise<ApiRequestResponse>
