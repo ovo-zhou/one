@@ -5,7 +5,16 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   main: {},
-  preload: {},
+  preload: {
+    build: {
+      rollupOptions: {
+        input: {
+          index: resolve('src/preload/index.ts'),
+          twostrangers: resolve('src/preload/twostrangers.ts')
+        }
+      }
+    }
+  },
   renderer: {
     resolve: {
       alias: {

@@ -5,7 +5,7 @@ import type { ApiClientSnapshot, Prefs, PrefsPatch, TranslateModel } from '../sh
 
 export const SCREENSHOT_SHORTCUT = 'Control+Command+A'
 export const TRANSLATE_SHORTCUT = 'Control+Command+Z'
-export const DEFAULT_TRANSLATE_MODEL: TranslateModel = 'deepseek-v4-flash'
+export const DEFAULT_TRANSLATE_MODEL: TranslateModel = 'deepseek-flash'
 
 /** Max API-client snapshots kept in prefs (most recent first). */
 const MAX_API_SNAPSHOTS = 200
@@ -26,7 +26,7 @@ const DEFAULT_PREFS: Prefs = {
 }
 
 function isTranslateModel(v: unknown): v is TranslateModel {
-  return v === 'deepseek-v4-flash' || v === 'deepseek-v4-pro'
+  return v === 'deepseek-flash' || v === 'deepseek-v4-pro'
 }
 
 function isSnapshotHeader(value: unknown): value is [string, string] {

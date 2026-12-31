@@ -124,7 +124,7 @@ export default function SettingsPanel(): React.JSX.Element {
   const [trEnabled, setTrEnabled] = useState(true)
   const [trAutoPopup, setTrAutoPopup] = useState(true)
   const [trApiKey, setTrApiKey] = useState('')
-  const [trModel, setTrModel] = useState<TranslateModel>('deepseek-v4-flash')
+  const [trModel, setTrModel] = useState<TranslateModel>('deepseek-flash')
   const [screenPermission, setScreenPermission] = useState<{
     supported: boolean
     granted: boolean
@@ -291,7 +291,7 @@ export default function SettingsPanel(): React.JSX.Element {
             <div className="flex items-center justify-between gap-4">
               <span className="shrink-0 text-muted-foreground">模型</span>
               <div className="flex gap-1.5">
-                {(['deepseek-v4-flash', 'deepseek-v4-pro'] as const).map((m) => (
+                {(['deepseek-flash', 'deepseek-v4-pro'] as const).map((m) => (
                   <Button
                     key={m}
                     size="sm"
@@ -301,7 +301,7 @@ export default function SettingsPanel(): React.JSX.Element {
                       void window.api.setPrefs({ translate: { model: m } })
                     }}
                   >
-                    {m === 'deepseek-v4-flash' ? 'V4 Flash' : 'V4 Pro'}
+                    {m === 'deepseek-flash' ? 'Flash（推荐）' : 'V4 Pro'}
                   </Button>
                 ))}
               </div>
@@ -313,7 +313,7 @@ export default function SettingsPanel(): React.JSX.Element {
                   <input
                     type="password"
                     value={trApiKey}
-                    placeholder="填写划词翻译专用的 DeepSeek API Key"
+                    placeholder="填写所有翻译功能共用的 DeepSeek API Key"
                     onChange={(e) => setTrApiKey(e.target.value)}
                     onBlur={() => {
                       void window.api.setPrefs({ translate: { apiKey: trApiKey } })
@@ -323,7 +323,7 @@ export default function SettingsPanel(): React.JSX.Element {
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                单独配置划词翻译使用的 DeepSeek API Key，留空时无法翻译。
+                划词翻译、快速翻译和 TwoStrangers 翻译共用此 API Key，留空时无法翻译。
               </p>
             </div>
           </div>

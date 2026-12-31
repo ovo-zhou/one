@@ -16,6 +16,8 @@ import { applyTranslateShortcut, unregisterTranslateShortcut } from './translate
 import { applyTranslatePrefs } from './translate/manager'
 import { rebuildAppMenu } from './menu'
 import { checkForUpdates, startInAppUpdate } from './updater'
+import { translateText } from './translation/service'
+import { closeTwoStrangers, hideTwoStrangers, openTwoStrangers } from './twostrangers/view'
 
 function broadcastStatus(moduleId: string, payload: ModuleStatusEventPayload['status']): void {
   const event: ModuleStatusEventPayload = { moduleId, status: payload }
@@ -73,6 +75,27 @@ export function registerIpcHandlers(): void {
   registerScreenshotIpc()
   registerTestImageIpc()
   registerTranslateIpc()
+  ipcMain.handle(IPC.translationRequest, async (_event, payload: unknown) => {
+    if (!payload || typeof payload !== 'object') throw new Error('无效的翻译请求')
+    const request = payload as { text?: unknown; targetLang?: unknown }
+    if (typeof request.text !== 'string' || !request.text.trim()) {
+      throw new Error('请输入要翻译的内容')
+    }
+    if (
+      request.targetLang !== undefined &&
+      !['auto', 'zh', 'en'].includes(request.targetLang as string)
+    ) {
+      throw new Error('无效的目标语言')
+    }
+    return translateText({
+      text: request.text,
+      targetLang: request.targetLang as 'auto' | 'zh' | 'en' | undefined
+    })
+  })
+  ipcMain.handle(IPC.translationCancel, () => undefined)
+  ipcMain.handle(IPC.twoStrangersOpen, () => openTwoStrangers())
+  ipcMain.handle(IPC.twoStrangersHide, () => hideTwoStrangers())
+  ipcMain.handle(IPC.twoStrangersClose, () => closeTwoStrangers())
 
   ipcMain.handle(
     IPC.appInfo,

@@ -134,6 +134,11 @@ const api = {
   openTranslateAccessibilitySettings: () =>
     ipcRenderer.invoke(IPC.translateOpenAccessibilitySettings),
   resetTranslateAccessibility: () => ipcRenderer.invoke(IPC.translateResetAccessibility),
+  translateText: (payload: { text: string; targetLang?: 'auto' | 'zh' | 'en' }) =>
+    ipcRenderer.invoke(IPC.translationRequest, payload),
+  openTwoStrangers: () => ipcRenderer.invoke(IPC.twoStrangersOpen),
+  hideTwoStrangers: () => ipcRenderer.invoke(IPC.twoStrangersHide),
+  closeTwoStrangers: () => ipcRenderer.invoke(IPC.twoStrangersClose),
   checkForUpdates: () => ipcRenderer.invoke(IPC.updaterCheck) as Promise<UpdateCheckResult>,
   startUpdate: () => ipcRenderer.invoke(IPC.updaterStart) as Promise<boolean>,
   onUpdateProgress: (listener: (payload: UpdaterProgressPayload) => void) => {

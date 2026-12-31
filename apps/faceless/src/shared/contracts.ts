@@ -24,14 +24,14 @@ export interface ScreenshotPrefs {
   saveDir: string | null
 }
 
-export type TranslateModel = 'deepseek-v4-flash' | 'deepseek-v4-pro'
+export type TranslateModel = 'deepseek-flash' | 'deepseek-v4-pro'
 
 export interface TranslatePrefs {
   /** Master switch for the selection-translate feature. */
   enabled: boolean
   /** Pop the tooltip automatically on selection (needs accessibility). */
   autoPopup: boolean
-  /** Dedicated DeepSeek API key for translation. Empty = translation unavailable. */
+  /** Shared DeepSeek API key for all translation features. Empty = unavailable. */
   apiKey: string
   model: TranslateModel
 }
@@ -104,6 +104,11 @@ export const IPC = {
   translateOpenAccessibilitySettings: 'translate:openAccessibilitySettings',
   /** Clears a stale accessibility grant (tccutil reset) and opens Settings. */
   translateResetAccessibility: 'translate:resetAccessibility',
+  translationRequest: 'translation:request',
+  translationCancel: 'translation:cancel',
+  twoStrangersOpen: 'twoStrangers:open',
+  twoStrangersHide: 'twoStrangers:hide',
+  twoStrangersClose: 'twoStrangers:close',
   /** Renderer → main: check GitHub Releases for a newer version. */
   updaterCheck: 'updater:check',
   /** Renderer → main: download + install the update in place, then relaunch. */
@@ -245,6 +250,17 @@ export interface TranslateRequestPayload {
   targetLang: TranslateTargetLang
 }
 
+export interface TranslationRequestPayload {
+  text: string
+  targetLang?: 'auto' | 'zh' | 'en'
+}
+
+export interface TranslationResultPayload {
+  text: string
+  detectedLang: 'zh' | 'en' | 'other'
+  targetLang: 'zh' | 'en'
+}
+
 /** One streaming delta of the active translation. */
 export interface TranslateChunkPayload {
   /** Full translation text accumulated so far (not a per-chunk delta). */
@@ -323,6 +339,10 @@ export interface ElectronApi {
   openTranslateAccessibilitySettings(): Promise<void>
   /** Clear a stale accessibility grant (tccutil reset) and open Settings. */
   resetTranslateAccessibility(): Promise<void>
+  translateText(payload: TranslationRequestPayload): Promise<TranslationResultPayload>
+  openTwoStrangers(): Promise<void>
+  hideTwoStrangers(): Promise<void>
+  closeTwoStrangers(): Promise<void>
   /** Check GitHub Releases for a newer version (in-app updates: macOS only). */
   checkForUpdates(): Promise<UpdateCheckResult>
   /** Download + install the latest release in place, then relaunch. */

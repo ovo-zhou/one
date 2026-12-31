@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useState } from 'react'
-import { Settings } from 'lucide-react'
+import { Settings, X } from 'lucide-react'
 import { HomePage } from './home/HomePage'
 import { TitleBar } from './shell/TitleBar'
 import { WebPanel } from './shell/WebPanel'
@@ -32,6 +32,14 @@ export default function App(): React.JSX.Element {
   }, [])
 
   useEffect(() => {
+    if (activeId === 'twostrangers') {
+      void window.api.openTwoStrangers()
+    } else {
+      void window.api.hideTwoStrangers()
+    }
+  }, [activeId])
+
+  useEffect(() => {
     return window.api.onUpdateProgress((payload) => {
       if (payload.phase === 'available') setHasUpdate(true)
     })
@@ -50,6 +58,11 @@ export default function App(): React.JSX.Element {
     void window.api.setActiveModule(null)
   }, [])
 
+  const closeTwoStrangers = useCallback(() => {
+    void window.api.closeTwoStrangers()
+    goHome()
+  }, [goHome])
+
   const activate = webModule ? () => window.api.activateModule(webModule.id).catch(() => {}) : null
 
   return (
@@ -60,7 +73,18 @@ export default function App(): React.JSX.Element {
         phase={webModule ? status.phase : null}
         onHome={activeModule ? goHome : undefined}
         right={
-          !activeModule ? (
+          activeId === 'twostrangers' ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="关闭 TwoStrangers 页面"
+              title="关闭 TwoStrangers 页面"
+              className="size-7"
+              onClick={closeTwoStrangers}
+            >
+              <X className="size-4" />
+            </Button>
+          ) : !activeModule ? (
             <span className="relative">
               <Button
                 variant="ghost"

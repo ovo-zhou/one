@@ -1,5 +1,14 @@
 import { lazy, type LazyExoticComponent, type ComponentType } from 'react'
-import { Braces, ImagePlus, Send, Settings, Waypoints, type LucideIcon } from 'lucide-react'
+import {
+  Braces,
+  ImagePlus,
+  Languages,
+  MessagesSquare,
+  Send,
+  Settings,
+  Waypoints,
+  type LucideIcon
+} from 'lucide-react'
 import type { ModuleServiceStatus } from '../../../shared/contracts'
 
 export type ModuleStatusDot = Pick<ModuleServiceStatus, 'phase'>
@@ -29,6 +38,26 @@ export interface WebModule extends BaseModule {
 export type AppModule = ReactModule | WebModule
 
 export const MODULES: AppModule[] = [
+  {
+    id: 'translator',
+    name: '快速翻译',
+    description: '自动检测 · 中英互译 · 复制结果',
+    icon: Languages,
+    order: 5,
+    enabled: true,
+    kind: 'react',
+    Component: lazy(() => import('./translator/TranslatorPanel'))
+  },
+  {
+    id: 'twostrangers',
+    name: 'TwoStrangers 翻译',
+    description: '匿名聊天 · 自动翻译 · 中文输入',
+    icon: MessagesSquare,
+    order: 8,
+    enabled: true,
+    kind: 'react',
+    Component: lazy(() => import('./twostrangers/TwoStrangersPanel'))
+  },
   {
     id: 'json',
     name: 'JSON 工具',

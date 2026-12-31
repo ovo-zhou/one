@@ -18,7 +18,7 @@ import {
   hideTooltip,
   presentTooltip
 } from './tooltip'
-import { streamTranslation } from './deepseek'
+import { streamTranslation } from '../translation/service'
 
 /**
  * Selection-translate session manager.
@@ -166,13 +166,16 @@ export function requestTranslation(text: string, targetLang: 'en' | 'zh'): boole
   cancelTranslation()
   abortController = new AbortController()
   const controller = abortController
-  void streamTranslation(text, targetLang === 'en', controller.signal, {
-    onDelta: (full) => {
-      if (getTooltipWindow() === win && !controller.signal.aborted) {
-        win.webContents.send(IPC.translateChunk, { text: full })
+  void streamTranslation(
+    { text, targetLang, signal: controller.signal },
+    {
+      onDelta: (full) => {
+        if (getTooltipWindow() === win && !controller.signal.aborted) {
+          win.webContents.send(IPC.translateChunk, { text: full })
+        }
       }
     }
-  })
+  )
     .then((full) => {
       if (controller.signal.aborted) return
       win.webContents.send(IPC.translateDone, { ok: true, text: full })

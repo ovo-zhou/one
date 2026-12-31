@@ -18,6 +18,7 @@ import {
   isTranslateTooltipWindow
 } from './translate/tooltip'
 import { getPrefs } from './prefs'
+import { destroyTwoStrangers } from './twostrangers/view'
 
 // Ensure a single app instance; focus the existing window on relaunch.
 if (!app.requestSingleInstanceLock()) {
@@ -116,6 +117,7 @@ app.on('before-quit', (event) => {
     await cleanupPinImages()
     destroyOverlayWindow()
     destroyTooltipWindow()
+    destroyTwoStrangers()
     app.exit()
   })
 })

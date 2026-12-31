@@ -2,6 +2,7 @@ import { join } from 'path'
 import { BrowserWindow, shell } from 'electron'
 import { is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { closeTwoStrangers, resizeTwoStrangers } from './twostrangers/view'
 
 export const APP_ID = 'com.one.faceless'
 export const APP_NAME = 'Faceless'
@@ -47,7 +48,9 @@ export function createMainWindow(): BrowserWindow {
 
   win.on('closed', () => {
     if (mainWindow === win) mainWindow = null
+    closeTwoStrangers()
   })
+  win.on('resize', resizeTwoStrangers)
 
   // Open external links in the system browser instead of new Electron windows.
   win.webContents.setWindowOpenHandler((details) => {
