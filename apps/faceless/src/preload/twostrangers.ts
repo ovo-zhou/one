@@ -7,8 +7,8 @@ interface TranslationResult {
 }
 
 const bridge = {
-  translate(text: string, requestId: string): void {
-    ipcRenderer.send('faceless:translate', text, requestId)
+  translate(text: string, requestId: string, targetLang: 'zh' | 'en'): void {
+    ipcRenderer.send('faceless:translate', text, requestId, targetLang)
   }
 }
 
@@ -21,9 +21,20 @@ function install(): void {
   // unrelated message-like elements in the landing page and settings sheets.
   const messageSelector = '#messages > .msg.msg--them'
 
+  const style = document.createElement('style')
+  style.textContent = `
+    #faceless-translation-composer { display: flex; }
+    #faceless-translation-composer .composer__inner { width: 100%; }
+    #faceless-translation-composer .composer__send-text { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }
+    .faceless-translation-button { display: block; margin-top: 4px; color: var(--ink-soft); font-size: 12px; }
+  `
+  document.documentElement.appendChild(style)
+
   function textOf(element: Element): string {
     const copy = element.cloneNode(true) as Element
-    copy.querySelectorAll('.faceless-translation').forEach((node) => node.remove())
+    copy
+      .querySelectorAll('.faceless-translation, .faceless-translation-button')
+      .forEach((node) => node.remove())
     return (copy.textContent ?? '').replace(/\s+/g, ' ').trim()
   }
 
@@ -43,27 +54,44 @@ function install(): void {
     ipcRenderer.on('faceless:translation-result', listener)
   }
 
-  function translateMessage(element: Element): void {
+  function addMessageTranslation(element: Element): void {
     const state = element.getAttribute('data-faceless-translation-state')
-    if (state === 'pending' || state === 'done') return
+    if (state === 'done' || element.querySelector('.faceless-translation')) return
+    if (element.querySelector('.faceless-translation-button')) return
     const text = textOf(element)
     if (!text) return
-    element.setAttribute('data-faceless-translation-state', 'pending')
-    const requestId = `${Date.now()}-${Math.random()}`
-    requestResult(requestId, (payload) => {
-      if (!element.isConnected) return
-      if (payload.error || !payload.text) {
-        element.setAttribute('data-faceless-translation-state', 'error')
-        return
-      }
-      const result = document.createElement('div')
-      result.className = 'faceless-translation'
-      result.dataset.facelessTranslation = 'true'
-      result.textContent = `中文：${payload.text}`
-      element.appendChild(result)
-      element.setAttribute('data-faceless-translation-state', 'done')
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'msg__toggle faceless-translation-button'
+    button.textContent = '翻译'
+    button.addEventListener('click', (event) => {
+      event.preventDefault()
+      event.stopPropagation()
+      if (button.disabled) return
+
+      button.disabled = true
+      button.textContent = '翻译中…'
+      element.setAttribute('data-faceless-translation-state', 'pending')
+      const requestId = `${Date.now()}-${Math.random()}`
+      requestResult(requestId, (payload) => {
+        if (!element.isConnected) return
+        if (payload.error || !payload.text) {
+          element.setAttribute('data-faceless-translation-state', 'error')
+          button.disabled = false
+          button.textContent = '重试翻译'
+          return
+        }
+        const result = document.createElement('div')
+        result.className = 'msg__meta faceless-translation'
+        result.dataset.facelessTranslation = 'true'
+        result.textContent = `中文：${payload.text}`
+        element.appendChild(result)
+        element.setAttribute('data-faceless-translation-state', 'done')
+        button.remove()
+      })
+      bridge.translate(text, requestId, 'zh')
     })
-    bridge.translate(text, requestId)
+    element.appendChild(button)
   }
 
   function findChatInput(): HTMLElement | null {
@@ -107,19 +135,27 @@ function install(): void {
     textarea.disabled = false
     textarea.removeAttribute('data-i18n-attr')
     textarea.placeholder = '输入中文，点击翻译后填入聊天框'
+    button.disabled = false
     button.type = 'button'
+    button.removeAttribute('id')
+    button.removeAttribute('data-i18n')
+    button.removeAttribute('data-i18n-attr')
     button.setAttribute('aria-label', '翻译')
-    button.querySelector('.composer__send-text')!.textContent = '翻译'
+    const buttonText = button.querySelector('.composer__send-text')
+    if (!buttonText) return
+    buttonText.removeAttribute('data-i18n')
+    buttonText.removeAttribute('data-i18n-attr')
+    buttonText.textContent = '翻译'
     button.onclick = () => {
       const text = textarea.value.trim()
       if (!text) return
       button.disabled = true
       const requestId = `${Date.now()}-${Math.random()}`
-      bridge.translate(text, requestId)
       requestResult(requestId, (payload) => {
         button.disabled = false
         if (!payload.error && payload.text) fillInput(input, payload.text)
       })
+      bridge.translate(text, requestId, 'en')
     }
 
     translationInner.querySelector('.composer__field')?.replaceWith(translationField)
@@ -136,20 +172,20 @@ function install(): void {
         mutation.target instanceof Element
           ? mutation.target.closest(messageSelector)
           : mutation.target.parentElement?.closest(messageSelector)
-      if (mutationMessage) translateMessage(mutationMessage)
+      if (mutationMessage) addMessageTranslation(mutationMessage)
       if (mutation.type === 'characterData') {
         continue
       }
       for (const node of Array.from(mutation.addedNodes)) {
         if (node.nodeType !== Node.ELEMENT_NODE) {
           const parentMessage = node.parentElement?.closest(messageSelector)
-          if (parentMessage) translateMessage(parentMessage)
+          if (parentMessage) addMessageTranslation(parentMessage)
           continue
         }
         const element = node as Element
         const message = element.closest(messageSelector)
-        if (message) translateMessage(message)
-        for (const item of findMessages(element)) translateMessage(item)
+        if (message) addMessageTranslation(message)
+        for (const item of findMessages(element)) addMessageTranslation(item)
       }
     }
     injectInput()
@@ -159,7 +195,7 @@ function install(): void {
     characterData: true,
     subtree: true
   })
-  findMessages().forEach(translateMessage)
+  findMessages().forEach(addMessageTranslation)
   injectInput()
 }
 

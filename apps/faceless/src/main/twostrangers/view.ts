@@ -23,11 +23,18 @@ function isCurrent(sender: Electron.WebContents): boolean {
 async function handleTranslation(
   sender: Electron.WebContents,
   text: unknown,
-  requestId: unknown
+  requestId: unknown,
+  targetLang: unknown
 ): Promise<void> {
-  if (!isCurrent(sender) || typeof text !== 'string' || typeof requestId !== 'string') return
+  if (
+    !isCurrent(sender) ||
+    typeof text !== 'string' ||
+    typeof requestId !== 'string' ||
+    (targetLang !== 'zh' && targetLang !== 'en')
+  )
+    return
   try {
-    const result = await translateText({ text, targetLang: 'zh' })
+    const result = await translateText({ text, targetLang })
     const payload: TranslationResultPayload & { requestId: string } = { ...result, requestId }
     sender.send('faceless:translation-result', payload)
   } catch (error) {
@@ -61,7 +68,7 @@ export function openTwoStrangers(): void {
   view.setBackgroundColor('#ffffff')
   view.webContents.on('ipc-message', (_event, channel, ...args) => {
     if (channel === 'faceless:translate')
-      void handleTranslation(view!.webContents, args[0], args[1])
+      void handleTranslation(view!.webContents, args[0], args[1], args[2])
   })
   win.contentView.addChildView(view)
   attached = true
